@@ -1,0 +1,21 @@
+# Local zero-dependency development profile (H2 MySQL-mode + Caffeine local cache)
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+  datasource:
+    url: jdbc:h2:file:./data/course_ai_agent;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+app:
+  redis:
+    enabled: false
+  llm:
+    api-key-file: D:/projects/apikey.txt

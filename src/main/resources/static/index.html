@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course AI Agent · SYE5006 & SYE6601 期末复习智能助教</title>
+  <style>
+    :root {
+      --navy: #1f3a5f;
+      --navy-dark: #152843;
+      --accent: #2b6cb0;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #dfe5ee;
+      --text: #1f2937;
+      --muted: #64748b;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+    .brand small { color: #cbd5e1; font-size: 12px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .controls select, .controls input {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 13px;
+    }
+    .controls select option { color: #111; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.16);
+      color: #f8fafc;
+    }
+    .btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn-light { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+
+    .container { max-width: 1040px; margin: 20px auto; padding: 0 16px 40px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+    .tab-btn {
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2f8;
+      color: var(--navy);
+      border: 1px solid #d5e0ef;
+      cursor: pointer;
+    }
+    .chip:hover { background: #dde7f5; }
+
+    .chat-box {
+      min-height: 280px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .msg { margin-bottom: 14px; }
+    .msg-user {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px 10px 2px 10px;
+      max-width: 82%;
+      margin-left: auto;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+    .msg-ai {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px 10px 10px 2px;
+      max-width: 92%;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+    .msg-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-hit { background: var(--green-bg); color: var(--green); }
+    .badge-miss { background: #e2e8f0; color: #334155; }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); }
+    .badge-err { background: var(--red-bg); color: var(--red); }
+
+    .citations { margin-top: 10px; display: grid; gap: 6px; }
+    .cite-item {
+      background: #f1f5f9;
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .cite-item strong { color: var(--navy); }
+
+    .input-row { display: flex; gap: 10px; align-items: flex-end; }
+    textarea, .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+    }
+
+    .mcq-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    .mcq-opt {
+      padding: 10px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--navy);
+    }
+    .mcq-opt.selected { border-color: var(--accent); background: #eff6ff; }
+    .score-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+    .score-pass { background: var(--green-bg); color: var(--green); }
+    .score-fail { background: var(--red-bg); color: var(--red); }
+    .points-list { margin: 6px 0 12px; padding-left: 20px; font-size: 13px; }
+    .wrong-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fafcff;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Course AI Agent · 期末复习与刷题助教</h1>
+    <small>Java 17 + Spring Boot 3 · Hybrid RAG (BM25 + Vector + RRF) · SSE Streaming · Hybrid Grading</small>
+  </div>
+  <div class="controls">
+    <select id="courseSelect" title="选择课程">
+      <option value="SYE5006">SYE5006 · 运营与供应链</option>
+      <option value="SYE6601">SYE6601 · AI 导论</option>
+      <option value="ALL">ALL · 全部课程</option>
+    </select>
+    <input id="sessionInput" value="cityu-exam-prep" style="width:140px" title="会话 ID" />
+    <span id="kbBadge" class="pill">知识库加载中...</span>
+    <span id="modeBadge" class="pill">缓存模式...</span>
+    <button id="ingestBtn" class="btn btn-light" onclick="triggerIngest()">刷新 PDF 索引</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('qa', this)">💬 课程流式问答（SSE）</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">📝 智能出题与批改（单选/简答）</button>
+    <button class="tab-btn" onclick="switchTab('wrong', this)">📕 考前错题本</button>
+  </div>
+
+  <!-- TAB 1: Streaming Grounded Q&A -->
+  <section id="tab-qa" class="panel active">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--navy)">快速复习高频考点（点击直接提问）</strong>
+        <button class="btn btn-outline" style="padding:4px 10px;font-size:12px" onclick="clearMemory()">清空多轮记忆</button>
+      </div>
+      <div id="qaChips" class="chips"></div>
+      <div id="chatBox" class="chat-box">
+        <div class="msg-ai">你好！我是你的 SYE5006 & SYE6601 期末复习助教。所有回答均基于 24 份真实课程 PDF 检索生成，并标注准确页码方便你开卷定位。</div>
+      </div>
+      <div class="input-row">
+        <textarea id="qaInput" rows="2" placeholder="输入课程问题（支持中文问英文课件，例如：什么是报童模型的临界比率？如何与 EOQ 区分？）"></textarea>
+        <button id="qaSendBtn" class="btn btn-primary" style="height:56px;min-width:110px" onclick="sendStreamQa()">流式提问</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Dual-Mode Quiz & Hybrid Grading -->
+  <section id="tab-quiz" class="panel">
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+        <input id="quizTopicInput" class="text-input" style="flex:1;min-width:220px" placeholder="输入考点，例如：Bullwhip Effect、Newsvendor、MRP、Transformer、Convexity..." />
+        <select id="quizTypeSelect" class="text-input" style="width:200px">
+          <option value="MCQ">四选一单选（代码确定性判题）</option>
+          <option value="SHORT_ANSWER">自由文本简答/计算（Rubric 判分）</option>
+        </select>
+        <button id="genQuizBtn" class="btn btn-primary" onclick="generateQuiz()">一键出题</button>
+      </div>
+      <div id="quizChips" class="chips"></div>
+    </div>
+
+    <div id="quizWorkArea" class="card" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span id="quizMetaTag" class="badge badge-miss"></span>
+        <span id="quizCitationTag" style="font-size:12px;color:var(--accent);font-weight:600"></span>
+      </div>
+      <div id="quizQuestionText" style="white-space:pre-wrap;font-size:15px;font-weight:500;margin-bottom:14px;"></div>
+
+      <!-- MCQ Answer Box -->
+      <div id="mcqArea" style="display:none">
+        <div class="mcq-options">
+          <button class="mcq-opt" onclick="selectMcq('A', this)">A</button>
+          <button class="mcq-opt" onclick="selectMcq('B', this)">B</button>
+          <button class="mcq-opt" onclick="selectMcq('C', this)">C</button>
+          <button class="mcq-opt" onclick="selectMcq('D', this)">D</button>
+        </div>
+      </div>
+
+      <!-- Short Answer Box -->
+      <div id="shortAnswerArea" style="display:none;margin-bottom:12px;">
+        <textarea id="shortAnswerInput" rows="4" placeholder="在此输入你的简答要点或计算步骤..."></textarea>
+      </div>
+
+      <div style="display:flex;gap:10px;">
+        <button id="submitAnsBtn" class="btn btn-primary" onclick="submitAnswer()">提交批改（Fast-Path）</button>
+        <button class="btn btn-outline" onclick="generateQuiz()">换一道题</button>
+      </div>
+    </div>
+
+    <div id="gradingCard" class="card" style="display:none"></div>
+  </section>
+
+  <!-- TAB 3: Wrong Book -->
+  <section id="tab-wrong" class="panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <strong style="color:var(--navy)">当前会话错题本（含单选错题与简答 &lt; 60 分题目）</strong>
+        <button class="btn btn-outline" onclick="loadWrongBook()">刷新错题本</button>
+      </div>
+      <div id="wrongBookList">点击刷新加载错题...</div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const TOPICS = {
+    SYE5006: [
+      '什么是牛鞭效应（Bullwhip Effect）？有哪些缓解措施？',
+      '报童模型（Newsvendor）的 Critical Ratio 是怎么权衡成本的？',
+      '连续盘点 Q-System 和定期盘点 P-System 有什么区别？',
+      '什么是风险池化（Risk Pooling）和平方根法则？',
+      'MRP 的核心输入和 BOM 展开步骤是什么？',
+      'Johnson Rule 和制约理论（TOC）分别解决什么调度问题？'
+    ],
+    SYE6601: [
+      '什么是奇异值分解（SVD）？矩阵维度有什么要求？',
+      '强凸函数（Strongly Convex）和普通凸函数有什么区别？',
+      '随机梯度下降（SGD）为什么能在期望上下降？有哪些变体？',
+      'Transformer 架构的核心优势是什么？',
+      '生成模型中 VAE、GAN、Diffusion 的核心思想区别？',
+      '什么是 Agentic AI？它的核心能力模块有哪些？'
+    ],
+    ALL: [
+      '什么是牛鞭效应（Bullwhip Effect）？',
+      '什么是强凸函数与梯度下降？',
+      '报童模型（Newsvendor）和 EOQ 有什么区别？',
+      'Transformer 与 Agentic AI 的关系？'
+    ]
+  };
+
+  let currentProblem = null;
+  let selectedOption = '';
+
+  function courseCode() { return document.getElementById('courseSelect').value; }
+  function sessionId() { return document.getElementById('sessionInput').value.trim() || 'cityu-exam-prep'; }
+
+  function renderChips() {
+    const list = TOPICS[courseCode()] || TOPICS.ALL;
+    const qaBox = document.getElementById('qaChips');
+    const quizBox = document.getElementById('quizChips');
+    qaBox.innerHTML = list.map(q => `<span class="chip" onclick="quickAsk('${q.replace(/'/g, "\\'")}')">${q}</span>`).join('');
+    quizBox.innerHTML = list.map(q => {
+      const shortTopic = q.split('？')[0].replace(/^什么是/, '').slice(0, 20);
+      return `<span class="chip" onclick="quickQuiz('${shortTopic.replace(/'/g, "\\'")}')">${shortTopic}</span>`;
+    }).join('');
+  }
+
+  document.getElementById('courseSelect').addEventListener('change', () => {
+    renderChips();
+    if (document.getElementById('tab-wrong').classList.contains('active')) loadWrongBook();
+  });
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+    if (name === 'wrong') loadWrongBook();
+  }
+
+  async function refreshStatus() {
+    try {
+      const [h, s] = await Promise.all([
+        fetch('/api/v1/health').then(r => r.json()),
+        fetch('/api/v1/kb/stats').then(r => r.json())
+      ]);
+      document.getElementById('kbBadge').textContent = `📚 ${s.totalDocuments} 份课件 · ${s.indexedChunksInMemory} 分块`;
+      document.getElementById('modeBadge').textContent = h.redisEnabled ? '⚡ Redis 生产模式' : '⚡ Caffeine 本地缓存模式';
+    } catch (e) {
+      document.getElementById('kbBadge').textContent = '状态加载失败';
+    }
+  }
+
+  async function triggerIngest() {
+    const btn = document.getElementById('ingestBtn');
+    btn.disabled = true; btn.textContent = '索引中...';
+    try {
+      const res = await fetch('/api/v1/kb/ingest?courseCode=ALL&force=false', { method: 'POST' }).then(r => r.json());
+      alert(`索引完成：扫描 ${res.scannedFiles} 份，新入库 ${res.ingestedFiles} 份，跳过未变更 ${res.skippedFiles} 份，耗时 ${res.elapsedMs}ms`);
+      await refreshStatus();
+    } catch (e) {
+      alert('索引失败：' + e.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '刷新 PDF 索引';
+    }
+  }
+
+  function quickAsk(q) {
+    document.getElementById('qaInput').value = q;
+    sendStreamQa();
+  }
+
+  function quickQuiz(topic) {
+    document.getElementById('quizTopicInput').value = topic;
+    generateQuiz();
+  }
+
+  async function clearMemory() {
+    await fetch('/api/v1/assistant/session/' + encodeURIComponent(sessionId()), { method: 'DELETE' });
+    document.getElementById('chatBox').innerHTML = '<div class="msg-ai">已清空当前会话多轮记忆，可以开始新的复习主题。</div>';
+  }
+
+  async function sendStreamQa() {
+    const input = document.getElementById('qaInput');
+    const msg = input.value.trim();
+    if (!msg) return;
+    const btn = document.getElementById('qaSendBtn');
+    const box = document.getElementById('chatBox');
+
+    const userEl = document.createElement('div');
+    userEl.className = 'msg msg-user';
+    userEl.textContent = `[${courseCode()}] ${msg}`;
+    box.appendChild(userEl);
+
+    const aiWrap = document.createElement('div');
+    aiWrap.className = 'msg msg-ai';
+    const textEl = document.createElement('div');
+    textEl.textContent = '正在检索课件并生成回答...';
+    const metaEl = document.createElement('div');
+    metaEl.className = 'msg-meta';
+    const citeEl = document.createElement('div');
+    citeEl.className = 'citations';
+    aiWrap.append(textEl, metaEl, citeEl);
+    box.appendChild(aiWrap);
+    box.scrollTop = box.scrollHeight;
+
+    input.value = '';
+    btn.disabled = true;
+
+    try {
+      const resp = await fetch('/api/v1/assistant/chat/stream', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
+        body: JSON.stringify({ sessionId: sessionId(), courseCode: courseCode(), message: msg, problemId: '' })
+      });
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+      let started = false;
+      let currentEvent = 'message';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (line.startsWith('event:')) {
+            currentEvent = line.slice(6).trim();
+          } else if (line.startsWith('data:')) {
+            const raw = line.slice(5).trim();
+            if (!raw) continue;
+            const payload = JSON.parse(raw);
+            if (currentEvent === 'meta') {
+              if (payload.citations && payload.citations.length) {
+                citeEl.innerHTML = payload.citations.map(c =>
+                  `<div class="cite-item"><strong>[${c.fileName} · P${c.pageNo}]</strong> ${escapeHtml(c.snippet)}</div>`
+                ).join('');
+              }
+            } else if (currentEvent === 'delta') {
+              if (!started) { textEl.textContent = ''; started = true; }
+              textEl.textContent += payload.text || '';
+              box.scrollTop = box.scrollHeight;
+            } else if (currentEvent === 'done') {
+              const hitBadge = payload.cacheHit
+                ? '<span class="badge badge-hit">Cache HIT · 0 Token</span>'
+                : '<span class="badge badge-miss">RAG + DeepSeek Stream</span>';
+              metaEl.innerHTML = `${hitBadge} <span>TTFT: ${payload.ttftMs}ms</span> <span>总耗时: ${payload.latencyMs}ms</span>`;
+            } else if (currentEvent === 'error') {
+              textEl.textContent = `[${payload.errorCode}] ${payload.message}`;
+              metaEl.innerHTML = '<span class="badge badge-err">拦截/异常</span>';
+            }
+          }
+        }
+      }
+    } catch (e) {
+      textEl.textContent = '请求失败：' + e.message;
+    } finally {
+      btn.disabled = false;
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  async function generateQuiz() {
+    const topic = document.getElementById('quizTopicInput').value.trim() || 'core exam concept';
+    const quizType = document.getElementById('quizTypeSelect').value;
+    const btn = document.getElementById('genQuizBtn');
+    btn.disabled = true; btn.textContent = '出题中...';
+    document.getElementById('gradingCard').style.display = 'none';
+
+    try {
+      const prompt = quizType === 'SHORT_ANSWER'
+        ? `请基于课件为我出一道关于「${topic}」的简答题或计算题`
+        : `请基于课件为我出一道关于「${topic}」的四选一单选题`;
+      const resp = await fetch('/api/v1/assistant/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: sessionId(),
+          courseCode: courseCode(),
+          message: prompt,
+          problemId: '',
+          quizType: quizType
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        alert(`[${data.errorCode}] ${data.message}`);
+        return;
+      }
+      loadProblemIntoWorkspace(data.problem);
+    } catch (e) {
+      alert('出题失败：' + e.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '一键出题';
+    }
+  }
+
+  function loadProblemIntoWorkspace(prob) {
+    currentProblem = prob;
+    selectedOption = '';
+    document.getElementById('quizWorkArea').style.display = 'block';
+    document.getElementById('gradingCard').style.display = 'none';
+    document.getElementById('quizMetaTag').textContent =
+      `${prob.questionType === 'SHORT_ANSWER' ? '自由文本简答/计算' : '四选一单选'} · ID: ${prob.problemId.slice(0, 8)}...`;
+    document.getElementById('quizCitationTag').textContent = prob.citation ? `📖 出处：${prob.citation}` : '';
+    document.getElementById('quizQuestionText').textContent = prob.questionText;
+
+    document.querySelectorAll('.mcq-opt').forEach(b => b.classList.remove('selected'));
+    document.getElementById('shortAnswerInput').value = '';
+    if (prob.questionType === 'SHORT_ANSWER') {
+      document.getElementById('mcqArea').style.display = 'none';
+      document.getElementById('shortAnswerArea').style.display = 'block';
+    } else {
+      document.getElementById('mcqArea').style.display = 'block';
+      document.getElementById('shortAnswerArea').style.display = 'none';
+    }
+  }
+
+  function selectMcq(letter, btn) {
+    selectedOption = letter;
+    document.querySelectorAll('.mcq-opt').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  async function submitAnswer() {
+    if (!currentProblem) return;
+    const ans = currentProblem.questionType === 'SHORT_ANSWER'
+      ? document.getElementById('shortAnswerInput').value.trim()
+      : selectedOption;
+    if (!ans) { alert('请先选择选项或输入答案'); return; }
+
+    const btn = document.getElementById('submitAnsBtn');
+    btn.disabled = true; btn.textContent = '批改中...';
+
+    try {
+      const resp = await fetch('/api/v1/assistant/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: sessionId(),
+          courseCode: courseCode(),
+          message: ans,
+          problemId: currentProblem.problemId
+        })
+      });
+      const data = await resp.json();
+      if (!resp.ok) { alert(`[${data.errorCode}] ${data.message}`); return; }
+
+      const g = data.grading;
+      const card = document.getElementById('gradingCard');
+      card.style.display = 'block';
+      const bannerCls = g.correct ? 'score-pass' : 'score-fail';
+      const verdictText = g.correct ? '✅ 回答通过' : '❌ 仍需巩固（已记入错题本）';
+      const matchedHtml = (g.matchedPoints && g.matchedPoints.length)
+        ? `<div><strong style="color:var(--green)">命中得分点：</strong><ul class="points-list">${g.matchedPoints.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>` : '';
+      const missingHtml = (g.missingPoints && g.missingPoints.length)
+        ? `<div><strong style="color:var(--amber)">遗漏/待补充点：</strong><ul class="points-list">${g.missingPoints.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>` : '';
+
+      card.innerHTML = `
+        <div class="score-banner ${bannerCls}">
+          <span>${verdictText} · 得分：${g.score} / 100</span>
+          <span style="font-size:12px">第 ${g.answerTimes} 次作答 · 耗时 ${data.latencyMs}ms（Fast-Path）</span>
+        </div>
+        ${matchedHtml}
+        ${missingHtml}
+        <div style="margin-bottom:10px"><strong>参考答案：</strong><div style="background:#f8fafc;padding:10px;border-radius:8px;margin-top:4px;white-space:pre-wrap;font-size:13px">${escapeHtml(g.referenceAnswer)}</div></div>
+        <div><strong>助教辅导反馈：</strong><div style="margin-top:4px;white-space:pre-wrap;font-size:14px">${escapeHtml(data.response)}</div></div>
+      `;
+    } catch (e) {
+      alert('提交失败：' + e.message);
+    } finally {
+      btn.disabled = false; btn.textContent = '提交批改（Fast-Path）';
+    }
+  }
+
+  async function loadWrongBook() {
+    const box = document.getElementById('wrongBookList');
+    box.textContent = '加载中...';
+    try {
+      const list = await fetch(`/api/v1/quiz/wrong-book?sessionId=${encodeURIComponent(sessionId())}&courseCode=${encodeURIComponent(courseCode())}`)
+        .then(r => r.json());
+      if (!list.length) {
+        box.innerHTML = '<div style="color:var(--muted)">当前课程暂无错题记录，继续保持！</div>';
+        return;
+      }
+      box.innerHTML = list.map((item, idx) => `
+        <div class="wrong-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong>[${item.courseCode}] ${escapeHtml(item.topic || '考点练习')} (${item.questionType})</strong>
+            <span class="badge badge-err">最近得分: ${item.lastScore ?? 0} · 已做 ${item.answerTimes} 次</span>
+          </div>
+          <div style="white-space:pre-wrap;font-size:13px;margin-bottom:8px">${escapeHtml(item.questionText)}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">📖 ${escapeHtml(item.referenceCitation || '')} | 参考答案：${escapeHtml(item.referenceAnswer)}</div>
+          <button class="btn btn-outline" style="padding:4px 10px;font-size:12px" onclick='retryWrong(${JSON.stringify({
+            problemId: item.problemId,
+            questionType: item.questionType,
+            topic: item.topic,
+            questionText: item.questionText,
+            citation: item.referenceCitation
+          })})'>重做此题</button>
+        </div>
+      `).join('');
+    } catch (e) {
+      box.textContent = '加载失败：' + e.message;
+    }
+  }
+
+  function retryWrong(prob) {
+    const quizTabBtn = document.querySelectorAll('.tab-btn')[1];
+    switchTab('quiz', quizTabBtn);
+    loadProblemIntoWorkspace(prob);
+  }
+
+  function escapeHtml(s) {
+    return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  renderChips();
+  refreshStatus();
+</script>
+</body>
+</html>

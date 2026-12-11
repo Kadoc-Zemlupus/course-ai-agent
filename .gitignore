@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+data/
+.env
+course-ppt/
+exam-review/
+*.log
+settings-*.xml

@@ -1,0 +1,27 @@
+# Cloud server production profile (MySQL 8 + Redis, tuned for 2GB cloud servers over WAN)
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://YOUR_CLOUD_IP:3306/course_ai_agent?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&tcpKeepAlive=true&rewriteBatchedStatements=true&connectTimeout=10000&socketTimeout=60000}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 6
+      minimum-idle: 1
+      connection-timeout: 15000
+      keepalive-time: 30000
+      max-lifetime: 600000
+      idle-timeout: 300000
+      connection-test-query: SELECT 1
+  data:
+    redis:
+      host: ${REDIS_HOST:YOUR_CLOUD_IP}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 5000ms
+
+app:
+  redis:
+    enabled: true
+  llm:
+    api-key-file: ${DEEPSEEK_API_KEY_FILE:D:/projects/apikey.txt}

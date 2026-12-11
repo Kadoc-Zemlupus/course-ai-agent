@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+logging:
+  level:
+    org.apache.fontbox.ttf.CmapSubtable: ERROR
+    org.apache.pdfbox.pdmodel.font: ERROR
+
+spring:
+  application:
+    name: course-ai-agent
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  course-ppt-dir: ${COURSE_PPT_DIR:D:/projects/course-ai-agent/course-ppt}
+  redis:
+    enabled: ${APP_REDIS_ENABLED:false}
+  rate-limit:
+    window-seconds: 60
+    max-requests: 20
+  cache:
+    qa-ttl-seconds: 1800
+    session-ttl-seconds: 3600
+    session-max-turns: 6
+  rag:
+    chunk-size: 500
+    chunk-overlap: 80
+    top-k: 5
+    rrf-k: 60
+  llm:
+    base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+    api-key: ${DEEPSEEK_API_KEY:}
+    model: ${DEEPSEEK_MODEL:deepseek-chat}
+    timeout-seconds: 45
+  embedding:
+    enabled: ${EMBEDDING_ENABLED:false}
+    base-url: ${EMBEDDING_BASE_URL:https://api.siliconflow.cn/v1}
+    api-key: ${EMBEDDING_API_KEY:}
+    model: ${EMBEDDING_MODEL:BAAI/bge-m3}
